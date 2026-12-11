@@ -21,7 +21,8 @@ DHT dht(DHT_PIN, DHT_TYPE);
 const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 const char* HOSTNAME = "terracontrol";
-const char* TZ_POLAND = "CET-1CEST,M3.5.0,M10.5.0/3";
+const char* DEFAULT_TZ = "CET-1CEST,M3.5.0,M10.5.0/3";
+const char* DEFAULT_REGION = "europe_warsaw";
 
 const uint8_t NUM_RELAYS = 4;
 const uint8_t RELAY_PINS[NUM_RELAYS] = {2, 4, 5, 18};
@@ -34,7 +35,7 @@ const uint32_t WIFI_RETRY_MS = 15000;
 const uint8_t NAME_LEN = 97;
 const uint8_t ICON_COUNT = 4;
 
-enum Mode : uint8_t { MODE_MANUAL = 0, MODE_SCHEDULE = 1 };
+enum Mode : uint8_t { MODE_MANUAL = 0, MODE_SCHEDULE = 1, MODE_THERMO = 2 };
 
 struct Relay {
   bool on;
@@ -44,6 +45,9 @@ struct Relay {
   unsigned long timerTotal;
   uint16_t schedOn;
   uint16_t schedOff;
+  float tMin;
+  float tMax;
+  bool heat;
   uint8_t icon;
   char name[NAME_LEN];
 };
@@ -53,6 +57,9 @@ WebSocketsServer webSocket(WS_PORT);
 Preferences prefs;
 Relay relays[NUM_RELAYS];
 uint8_t activeCount = NUM_RELAYS;
+char tzString[64];
+char regionId[40];
+bool use24h = true;
 
 bool sensorOk = false;
 float temperature = 0;
@@ -94,6 +101,33 @@ void saveRelay(uint8_t i) {
   keyName(k, "b", i); prefs.putUShort(k, r.schedOff);
   keyName(k, "s", i); prefs.putBool(k, r.on);
   keyName(k, "i", i); prefs.putUChar(k, r.icon);
+  keyName(k, "tl", i); prefs.putFloat(k, r.tMin);
+  keyName(k, "th", i); prefs.putFloat(k, r.tMax);
+  keyName(k, "tt", i); prefs.putBool(k, r.heat);
+}
+
+bool validTz(const char* tz) {
+  size_t n = strlen(tz);
+  if (n < 3 || n > 63) return false;
+  for (size_t i = 0; i < n; i++) {
+    char c = tz[i];
+    if (!(isalnum((unsigned char)c) || c == ',' || c == '.' || c == '/' || c == '-' || c == '+' || c == ':' || c == '<' || c == '>')) return false;
+  }
+  return true;
+}
+
+void applyTimezone() {
+  setenv("TZ", tzString, 1);
+  tzset();
+}
+
+void loadSettings() {
+  String tz = prefs.getString("tz", DEFAULT_TZ);
+  if (!validTz(tz.c_str())) tz = DEFAULT_TZ;
+  strlcpy(tzString, tz.c_str(), sizeof(tzString));
+  String reg = prefs.getString("reg", DEFAULT_REGION);
+  strlcpy(regionId, reg.c_str(), sizeof(regionId));
+  use24h = prefs.getBool("h24", true);
 }
 
 void loadRelays() {
@@ -107,12 +141,17 @@ void loadRelays() {
     String n = prefs.getString(k, "");
     strlcpy(r.name, n.c_str(), NAME_LEN);
     keyName(k, "m", i);
-    r.mode = prefs.getUChar(k, MODE_MANUAL) == MODE_SCHEDULE ? MODE_SCHEDULE : MODE_MANUAL;
+    uint8_t savedMode = prefs.getUChar(k, MODE_MANUAL);
+    r.mode = savedMode == MODE_SCHEDULE ? MODE_SCHEDULE : (savedMode == MODE_THERMO ? MODE_THERMO : MODE_MANUAL);
     keyName(k, "a", i); r.schedOn = prefs.getUShort(k, 8 * 60);
     keyName(k, "b", i); r.schedOff = prefs.getUShort(k, 20 * 60);
     keyName(k, "s", i);
     r.on = (r.mode == MODE_MANUAL) ? prefs.getBool(k, false) : false;
     if (i >= activeCount) r.on = false;
+    keyName(k, "tl", i); r.tMin = prefs.getFloat(k, 24.0f);
+    keyName(k, "th", i); r.tMax = prefs.getFloat(k, 28.0f);
+    keyName(k, "tt", i); r.heat = prefs.getBool(k, true);
+    if (!(r.tMin < r.tMax)) { r.tMin = 24.0f; r.tMax = 28.0f; }
     keyName(k, "i", i);
     r.icon = prefs.getUChar(k, i % ICON_COUNT);
     if (r.icon >= ICON_COUNT) r.icon = i % ICON_COUNT;
@@ -161,13 +200,17 @@ String buildState() {
     char d[12];
     strftime(d, sizeof(d), "%d.%m.%Y", &t);
     doc["date"] = String(d);
-    doc["tz"] = t.tm_isdst > 0 ? "CEST" : "CET";
+    char z[12];
+    strftime(z, sizeof(z), "%Z", &t);
+    doc["tz"] = String(z);
   }
 
   doc["ip"] = WiFi.localIP().toString();
   doc["rssi"] = WiFi.RSSI();
   doc["uptime"] = millis() / 1000;
   doc["count"] = activeCount;
+  doc["region"] = String(regionId);
+  doc["h24"] = use24h;
   doc["sensor"] = sensorOk;
   if (sensorOk) {
     doc["temp"] = roundf(temperature * 10.0f) / 10.0f;
@@ -182,7 +225,7 @@ String buildState() {
     o["name"] = String(r.name);
     o["on"] = r.on;
     o["icon"] = r.icon;
-    o["mode"] = r.mode == MODE_SCHEDULE ? "schedule" : "manual";
+    o["mode"] = r.mode == MODE_SCHEDULE ? "schedule" : (r.mode == MODE_THERMO ? "thermo" : "manual");
     long left = r.timerActive ? (long)(r.timerEnd - now) : 0;
     if (left < 0) left = 0;
     o["timer"] = left / 1000;
@@ -192,6 +235,9 @@ String buildState() {
     o["from"] = String(hm);
     formatHM(r.schedOff, hm);
     o["to"] = String(hm);
+    o["tmin"] = roundf(r.tMin * 10.0f) / 10.0f;
+    o["tmax"] = roundf(r.tMax * 10.0f) / 10.0f;
+    o["type"] = r.heat ? "heat" : "cool";
   }
 
   String out;
@@ -212,6 +258,35 @@ void broadcastState() {
   webSocket.broadcastTXT(s);
 }
 
+void runThermostat() {
+  for (uint8_t i = 0; i < activeCount; i++) {
+    Relay &r = relays[i];
+    if (r.mode != MODE_THERMO) continue;
+
+    if (!sensorOk) {
+      if (r.on) {
+        setRelay(i, false);
+        sendEvent("sensor_fail", i);
+      }
+      continue;
+    }
+
+    bool want = r.on;
+    if (r.heat) {
+      if (temperature <= r.tMin) want = true;
+      else if (temperature >= r.tMax) want = false;
+    } else {
+      if (temperature >= r.tMax) want = true;
+      else if (temperature <= r.tMin) want = false;
+    }
+
+    if (want != r.on) {
+      setRelay(i, want);
+      sendEvent(want ? "thermo_on" : "thermo_off", i);
+    }
+  }
+}
+
 void runLogic() {
   unsigned long now = millis();
 
@@ -224,6 +299,8 @@ void runLogic() {
       sendEvent("timer_end", i);
     }
   }
+
+  runThermostat();
 
   struct tm t;
   if (!getTime(t)) return;
@@ -260,6 +337,30 @@ void handleMessage(uint8_t num, uint8_t* payload, size_t length) {
       saveRelay(i);
     }
     sendEvent(on ? "all_on" : "all_off");
+    broadcastState();
+    return;
+  }
+
+  if (!strcmp(cmd, "region")) {
+    const char* tz = doc["tz"] | "";
+    const char* rid = doc["id"] | "";
+    if (!validTz(tz) || strlen(rid) == 0 || strlen(rid) >= sizeof(regionId)) return;
+    strlcpy(tzString, tz, sizeof(tzString));
+    strlcpy(regionId, rid, sizeof(regionId));
+    prefs.putString("tz", tzString);
+    prefs.putString("reg", regionId);
+    applyTimezone();
+    stateDirty = true;
+    sendEvent("region_set");
+    runLogic();
+    broadcastState();
+    return;
+  }
+
+  if (!strcmp(cmd, "timefmt")) {
+    use24h = doc["h24"] | true;
+    prefs.putBool("h24", use24h);
+    stateDirty = true;
     broadcastState();
     return;
   }
@@ -321,6 +422,21 @@ void handleMessage(uint8_t num, uint8_t* payload, size_t length) {
     stateDirty = true;
     sendEvent("sched_set", id);
     runLogic();
+  } else if (!strcmp(cmd, "thermo")) {
+    if (!sensorOk) return;
+    float lo = doc["min"] | 1000.0f;
+    float hi = doc["max"] | 1000.0f;
+    if (lo < -20.0f || hi > 60.0f || !(lo < hi)) return;
+    const char* ty = doc["type"] | "heat";
+    r.tMin = lo;
+    r.tMax = hi;
+    r.heat = strcmp(ty, "cool") != 0;
+    r.mode = MODE_THERMO;
+    r.timerActive = false;
+    saveRelay(id);
+    stateDirty = true;
+    sendEvent("thermo_set", id);
+    runThermostat();
   } else if (!strcmp(cmd, "mode")) {
     r.mode = MODE_MANUAL;
     saveRelay(id);
@@ -495,6 +611,8 @@ long makeTag(Relay &r, char* tag, size_t n) {
     else snprintf(tag, n, "%lds", left);
   } else if (r.mode == MODE_SCHEDULE) {
     strlcpy(tag, "SCH", n);
+  } else if (r.mode == MODE_THERMO) {
+    strlcpy(tag, "THM", n);
   } else {
     strlcpy(tag, "MAN", n);
   }
@@ -569,6 +687,16 @@ void drawTile(uint8_t i) {
   display.setTextColor(SSD1306_WHITE);
 }
 
+void formatClock(const struct tm &t, char* out, size_t n) {
+  if (use24h) {
+    snprintf(out, n, "%02d:%02d:%02d", t.tm_hour, t.tm_min, t.tm_sec);
+  } else {
+    int h = t.tm_hour % 12;
+    if (h == 0) h = 12;
+    snprintf(out, n, "%2d:%02d:%02d%c", h, t.tm_min, t.tm_sec, t.tm_hour < 12 ? 'a' : 'p');
+  }
+}
+
 void drawMain() {
   display.clearDisplay();
   display.setTextColor(SSD1306_WHITE);
@@ -577,8 +705,13 @@ void drawMain() {
   struct tm t;
   bool synced = getTime(t);
   display.setCursor(1, 1);
-  if (synced) display.printf("%02d:%02d:%02d", t.tm_hour, t.tm_min, t.tm_sec);
-  else display.print("--:--:--");
+  if (synced) {
+    char tb[14];
+    formatClock(t, tb, sizeof(tb));
+    display.print(tb);
+  } else {
+    display.print("--:--:--");
+  }
 
   display.setCursor(62, 1);
   if (sensorOk) display.printf("%.1fC %d%%", temperature, (int)humidity);
@@ -629,10 +762,11 @@ void setup() {
 #endif
 
   prefs.begin("terra", false);
+  loadSettings();
   loadRelays();
   for (uint8_t i = 0; i < NUM_RELAYS; i++) relayWrite(i, relays[i].on);
 
-  configTzTime(TZ_POLAND, "pl.pool.ntp.org", "pool.ntp.org");
+  configTzTime(tzString, "pool.ntp.org", "time.google.com");
 
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(HOSTNAME);

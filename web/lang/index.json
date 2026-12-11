@@ -1,0 +1,24 @@
+{
+  "languages": [
+    {
+      "code": "en",
+      "label": "EN",
+      "locale": "en-GB"
+    },
+    {
+      "code": "pl",
+      "label": "PL",
+      "locale": "pl-PL"
+    },
+    {
+      "code": "ru",
+      "label": "RU",
+      "locale": "ru-RU"
+    },
+    {
+      "code": "uk",
+      "label": "UA",
+      "locale": "uk-UA"
+    }
+  ]
+}

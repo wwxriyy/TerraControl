@@ -2,7 +2,7 @@
   'use strict';
 
   const WS_PORT = 81;
-  const DEFAULT_HOST = '192.168.1.18';
+  const DEFAULT_HOST = '192.168.1.100';
   const HOST_KEY = 'terracontrol.host';
   const CACHE_KEY = 'terracontrol.cache';
   const LANG_KEY = 'terracontrol.lang';
@@ -13,494 +13,16 @@
   const HISTORY_MAX = 144;
   const LOG_MAX = 60;
 
-  const LANGS = ['en', 'pl', 'ru', 'uk'];
-  const LOCALES = { en: 'en-GB', pl: 'pl-PL', ru: 'ru-RU', uk: 'uk-UA' };
+  const STR = {};
+  let LANG_META = [];
+  let REGIONS = [];
+  let lang = 'en';
 
-  const STR = {
-    en: {
-      doc_title: 'TerraControl — terrarium control',
-      subtitle: 'Terrarium control',
-      language: 'Language',
-      conn_connecting: 'Connecting…',
-      conn_online: 'Connected to ESP32',
-      conn_offline: 'No connection',
-      conn_offline_cached: 'No connection · showing saved data',
-      chip_ip: 'Controller IP',
-      chip_uptime: 'Uptime',
-      settings_title: 'Connection settings',
-      poland: 'Poland',
-      warsaw: 'Warsaw',
-      climate_title: 'Climate',
-      temperature: 'Temperature',
-      humidity: 'Humidity',
-      range: 'min {min} · max {max}',
-      sensor_note: 'No sensor connected. Temperature and humidity will appear once a DHT22 is connected — enable <code>HAS_DHT</code> in the firmware.',
-      overview_title: 'Overview',
-      on_of: 'of {n} on',
-      automation: 'Automation',
-      timezone: 'Time zone',
-      relay_count: 'Number of relays',
-      all_on: 'Turn all on',
-      all_off: 'Turn all off',
-      channels_one: '{n} channel',
-      channels_other: '{n} channels',
-      relays_title: 'Relays',
-      journal_title: 'Event log',
-      log_none: 'No events',
-      log_count: 'Entries: {n}',
-      log_empty: 'Manual switching, timers and schedules will show up here.',
-      clear: 'Clear',
-      footer_credit: 'Created by @wwxriyy',
-      modal_title: 'Connect to the controller',
-      modal_text: 'Enter the ESP32 IP address or the name <code>terracontrol.local</code>. The IP appears on the OLED screen for a few seconds after it joins Wi‑Fi.',
-      modal_label: 'Controller address',
-      reset: 'Reset',
-      cancel: 'Cancel',
-      save: 'Save',
-      relay_n: 'Relay {n}',
-      rename_relay: 'Rename relay {n}',
-      rename_title: 'Rename',
-      relay_name_aria: 'Relay {n} name',
-      power_aria: 'Relay {n} power',
-      change_icon: 'Change relay {n} icon',
-      change_icon_title: 'Change icon',
-      icon_label: 'Relay icon',
-      icon_0: 'Lamp',
-      icon_1: 'Heating',
-      icon_2: 'Misting',
-      icon_3: 'Fan',
-      def_0: 'Lighting',
-      def_1: 'Heating',
-      def_2: 'Misting',
-      def_3: 'Ventilation',
-      state_on: 'On',
-      state_off: 'Off',
-      mode_manual: 'Manual',
-      mode_timer: 'Timer',
-      mode_schedule: 'Schedule',
-      remaining: 'Remaining',
-      tab_timer: 'Timer',
-      tab_sched: 'Schedule',
-      timer_pane: 'Turn on for a set time',
-      preset_5: '5 min',
-      preset_15: '15 min',
-      preset_30: '30 min',
-      preset_60: '1 h',
-      preset_120: '2 h',
-      custom_time: 'Custom time, min',
-      start: 'Start',
-      timer_hint: 'The relay turns off by itself when time is up. Maximum is 24 hours.',
-      sched_pane: 'Run on a daily schedule',
-      sched_from: 'Turn on at',
-      sched_to: 'Turn off at',
-      apply: 'Apply',
-      disable: 'Disable',
-      sched_hint: 'Times follow Poland (CET/CEST, daylight saving is automatic). If the off time is earlier than the on time, the interval runs past midnight.',
-      unit_d: 'd',
-      unit_h: 'h',
-      unit_min: 'min',
-      dbm: 'dBm',
-      toast_no_link: 'No connection to ESP32',
-      err_timer_range: 'Enter a time from 1 to 1440 minutes',
-      err_sched_empty: 'Set both on and off times',
-      err_sched_same: 'On and off times are the same',
-      confirm_hide: 'Relays that get hidden will be turned off. Continue?',
-      log_connected: 'Connected to {host}',
-      log_lost: 'Connection to ESP32 lost',
-      log_host: 'Controller address: {host}',
-      log_all_on: 'All relays turned on',
-      log_all_off: 'All relays turned off',
-      log_count_set: 'Number of relays: {n}',
-      ev_manual_on: '{name}: turned on manually',
-      ev_manual_off: '{name}: turned off manually',
-      ev_timer_start: '{name}: timer set for {v} min',
-      ev_timer_end: '{name}: timer finished, relay turned off',
-      ev_timer_cancel: '{name}: timer cancelled',
-      ev_sched_on: '{name}: turned on by schedule',
-      ev_sched_off: '{name}: turned off by schedule',
-      ev_sched_set: '{name}: schedule saved',
-      ev_mode_manual: '{name}: schedule disabled',
-      ev_renamed: 'Relay renamed: {name}',
-    },
-    pl: {
-      doc_title: 'TerraControl — sterowanie terrarium',
-      subtitle: 'Sterowanie terrarium',
-      language: 'Język',
-      conn_connecting: 'Łączenie…',
-      conn_online: 'Połączono z ESP32',
-      conn_offline: 'Brak połączenia',
-      conn_offline_cached: 'Brak połączenia · zapisane dane',
-      chip_ip: 'IP sterownika',
-      chip_uptime: 'Czas pracy',
-      settings_title: 'Ustawienia połączenia',
-      poland: 'Polska',
-      warsaw: 'Warszawa',
-      climate_title: 'Mikroklimat',
-      temperature: 'Temperatura',
-      humidity: 'Wilgotność',
-      range: 'min {min} · maks {max}',
-      sensor_note: 'Czujnik nie jest podłączony. Temperatura i wilgotność pojawią się po podłączeniu DHT22 — włącz <code>HAS_DHT</code> w oprogramowaniu.',
-      overview_title: 'Podsumowanie',
-      on_of: 'z {n} włączone',
-      automation: 'Automatyka',
-      timezone: 'Strefa czasowa',
-      relay_count: 'Liczba przekaźników',
-      all_on: 'Włącz wszystko',
-      all_off: 'Wyłącz wszystko',
-      channels_one: '{n} kanał',
-      channels_few: '{n} kanały',
-      channels_many: '{n} kanałów',
-      channels_other: '{n} kanału',
-      relays_title: 'Przekaźniki',
-      journal_title: 'Dziennik zdarzeń',
-      log_none: 'Brak zdarzeń',
-      log_count: 'Wpisy: {n}',
-      log_empty: 'Tutaj pojawią się ręczne przełączenia, timery i harmonogramy.',
-      clear: 'Wyczyść',
-      footer_credit: 'Autor: @wwxriyy',
-      modal_title: 'Połączenie ze sterownikiem',
-      modal_text: 'Podaj adres IP ESP32 lub nazwę <code>terracontrol.local</code>. IP pojawia się na ekranie OLED na kilka sekund po połączeniu z Wi‑Fi.',
-      modal_label: 'Adres sterownika',
-      reset: 'Resetuj',
-      cancel: 'Anuluj',
-      save: 'Zapisz',
-      relay_n: 'Przekaźnik {n}',
-      rename_relay: 'Zmień nazwę przekaźnika {n}',
-      rename_title: 'Zmień nazwę',
-      relay_name_aria: 'Nazwa przekaźnika {n}',
-      power_aria: 'Zasilanie przekaźnika {n}',
-      change_icon: 'Zmień ikonę przekaźnika {n}',
-      change_icon_title: 'Zmień ikonę',
-      icon_label: 'Ikona przekaźnika',
-      icon_0: 'Lampa',
-      icon_1: 'Ogrzewanie',
-      icon_2: 'Zraszanie',
-      icon_3: 'Wentylator',
-      def_0: 'Oświetlenie',
-      def_1: 'Ogrzewanie',
-      def_2: 'Zraszanie',
-      def_3: 'Wentylacja',
-      state_on: 'Włączony',
-      state_off: 'Wyłączony',
-      mode_manual: 'Ręcznie',
-      mode_timer: 'Timer',
-      mode_schedule: 'Harmonogram',
-      remaining: 'Pozostało',
-      tab_timer: 'Timer',
-      tab_sched: 'Harmonogram',
-      timer_pane: 'Włącz na określony czas',
-      preset_5: '5 min',
-      preset_15: '15 min',
-      preset_30: '30 min',
-      preset_60: '1 godz.',
-      preset_120: '2 godz.',
-      custom_time: 'Własny czas, min',
-      start: 'Uruchom',
-      timer_hint: 'Po upływie czasu przekaźnik wyłączy się sam. Maksymalnie 24 godziny.',
-      sched_pane: 'Praca według harmonogramu codziennie',
-      sched_from: 'Włącz o',
-      sched_to: 'Wyłącz o',
-      apply: 'Zastosuj',
-      disable: 'Wyłącz',
-      sched_hint: 'Czas według Polski (CET/CEST, zmiana na czas letni jest automatyczna). Jeśli wyłączenie jest wcześniej niż włączenie, przedział przechodzi przez północ.',
-      unit_d: 'd',
-      unit_h: 'godz.',
-      unit_min: 'min',
-      dbm: 'dBm',
-      toast_no_link: 'Brak połączenia z ESP32',
-      err_timer_range: 'Podaj czas od 1 do 1440 minut',
-      err_sched_empty: 'Podaj czas włączenia i wyłączenia',
-      err_sched_same: 'Czasy włączenia i wyłączenia są takie same',
-      confirm_hide: 'Ukryte przekaźniki zostaną wyłączone. Kontynuować?',
-      log_connected: 'Połączono z {host}',
-      log_lost: 'Utracono połączenie z ESP32',
-      log_host: 'Adres sterownika: {host}',
-      log_all_on: 'Wszystkie przekaźniki włączone',
-      log_all_off: 'Wszystkie przekaźniki wyłączone',
-      log_count_set: 'Liczba przekaźników: {n}',
-      ev_manual_on: '{name}: włączono ręcznie',
-      ev_manual_off: '{name}: wyłączono ręcznie',
-      ev_timer_start: '{name}: timer na {v} min',
-      ev_timer_end: '{name}: timer zakończony, przekaźnik wyłączony',
-      ev_timer_cancel: '{name}: timer anulowany',
-      ev_sched_on: '{name}: włączono według harmonogramu',
-      ev_sched_off: '{name}: wyłączono według harmonogramu',
-      ev_sched_set: '{name}: harmonogram zapisany',
-      ev_mode_manual: '{name}: harmonogram wyłączony',
-      ev_renamed: 'Zmieniono nazwę przekaźnika: {name}',
-    },
-    ru: {
-      doc_title: 'TerraControl — управление террариумом',
-      subtitle: 'Управление террариумом',
-      language: 'Язык',
-      conn_connecting: 'Подключение…',
-      conn_online: 'Подключено к ESP32',
-      conn_offline: 'Нет связи',
-      conn_offline_cached: 'Нет связи · показаны сохранённые данные',
-      chip_ip: 'IP контроллера',
-      chip_uptime: 'В сети',
-      settings_title: 'Настройки подключения',
-      poland: 'Польша',
-      warsaw: 'Варшава',
-      climate_title: 'Микроклимат',
-      temperature: 'Температура',
-      humidity: 'Влажность',
-      range: 'мин {min} · макс {max}',
-      sensor_note: 'Датчик не подключён. Температура и влажность появятся после подключения DHT22 — включите <code>HAS_DHT</code> в прошивке.',
-      overview_title: 'Сводка',
-      on_of: 'из {n} включено',
-      automation: 'Автоматика',
-      timezone: 'Часовой пояс',
-      relay_count: 'Количество реле',
-      all_on: 'Включить всё',
-      all_off: 'Выключить всё',
-      channels_one: '{n} канал',
-      channels_few: '{n} канала',
-      channels_many: '{n} каналов',
-      channels_other: '{n} канала',
-      relays_title: 'Реле',
-      journal_title: 'Журнал событий',
-      log_none: 'Событий нет',
-      log_count: 'Записей: {n}',
-      log_empty: 'Здесь появятся включения, срабатывания таймеров и расписаний.',
-      clear: 'Очистить',
-      footer_credit: 'Создано @wwxriyy',
-      modal_title: 'Подключение к контроллеру',
-      modal_text: 'Укажите IP-адрес ESP32 или имя <code>terracontrol.local</code>. IP на несколько секунд появляется на OLED-экране после подключения к Wi‑Fi.',
-      modal_label: 'Адрес контроллера',
-      reset: 'Сбросить',
-      cancel: 'Отмена',
-      save: 'Сохранить',
-      relay_n: 'Реле {n}',
-      rename_relay: 'Переименовать реле {n}',
-      rename_title: 'Переименовать',
-      relay_name_aria: 'Название реле {n}',
-      power_aria: 'Питание реле {n}',
-      change_icon: 'Сменить иконку реле {n}',
-      change_icon_title: 'Сменить иконку',
-      icon_label: 'Иконка реле',
-      icon_0: 'Лампа',
-      icon_1: 'Обогрев',
-      icon_2: 'Увлажнение',
-      icon_3: 'Вентилятор',
-      def_0: 'Освещение',
-      def_1: 'Обогрев',
-      def_2: 'Увлажнение',
-      def_3: 'Вентиляция',
-      state_on: 'Включено',
-      state_off: 'Выключено',
-      mode_manual: 'Вручную',
-      mode_timer: 'Таймер',
-      mode_schedule: 'Расписание',
-      remaining: 'Осталось',
-      tab_timer: 'Таймер',
-      tab_sched: 'Расписание',
-      timer_pane: 'Включить на время',
-      preset_5: '5 мин',
-      preset_15: '15 мин',
-      preset_30: '30 мин',
-      preset_60: '1 час',
-      preset_120: '2 часа',
-      custom_time: 'Своё время, мин',
-      start: 'Запустить',
-      timer_hint: 'По окончании реле выключится само. Максимум — 24 часа.',
-      sched_pane: 'Работа по расписанию каждый день',
-      sched_from: 'Включать в',
-      sched_to: 'Выключать в',
-      apply: 'Применить',
-      disable: 'Отключить',
-      sched_hint: 'Время — по Польше (CET/CEST, переход на летнее время автоматический). Если выключение раньше включения, интервал проходит через полночь.',
-      unit_d: 'д',
-      unit_h: 'ч',
-      unit_min: 'мин',
-      dbm: 'дБм',
-      toast_no_link: 'Нет связи с ESP32',
-      err_timer_range: 'Введите время от 1 до 1440 минут',
-      err_sched_empty: 'Укажите время включения и выключения',
-      err_sched_same: 'Время включения и выключения совпадают',
-      confirm_hide: 'Скрываемые реле будут выключены. Продолжить?',
-      log_connected: 'Подключено к {host}',
-      log_lost: 'Связь с ESP32 потеряна',
-      log_host: 'Адрес контроллера: {host}',
-      log_all_on: 'Все реле включены',
-      log_all_off: 'Все реле выключены',
-      log_count_set: 'Количество реле: {n}',
-      ev_manual_on: '{name}: включено вручную',
-      ev_manual_off: '{name}: выключено вручную',
-      ev_timer_start: '{name}: таймер на {v} мин',
-      ev_timer_end: '{name}: таймер завершён, реле выключено',
-      ev_timer_cancel: '{name}: таймер отменён',
-      ev_sched_on: '{name}: включено по расписанию',
-      ev_sched_off: '{name}: выключено по расписанию',
-      ev_sched_set: '{name}: расписание сохранено',
-      ev_mode_manual: '{name}: расписание отключено',
-      ev_renamed: 'Реле переименовано: {name}',
-    },
-    uk: {
-      doc_title: 'TerraControl — керування тераріумом',
-      subtitle: 'Керування тераріумом',
-      language: 'Мова',
-      conn_connecting: 'Підключення…',
-      conn_online: 'Підключено до ESP32',
-      conn_offline: 'Немає зв’язку',
-      conn_offline_cached: 'Немає зв’язку · показано збережені дані',
-      chip_ip: 'IP контролера',
-      chip_uptime: 'У мережі',
-      settings_title: 'Налаштування підключення',
-      poland: 'Польща',
-      warsaw: 'Варшава',
-      climate_title: 'Мікроклімат',
-      temperature: 'Температура',
-      humidity: 'Вологість',
-      range: 'мін {min} · макс {max}',
-      sensor_note: 'Датчик не підключено. Температура та вологість з’являться після підключення DHT22 — увімкніть <code>HAS_DHT</code> у прошивці.',
-      overview_title: 'Зведення',
-      on_of: 'із {n} увімкнено',
-      automation: 'Автоматика',
-      timezone: 'Часовий пояс',
-      relay_count: 'Кількість реле',
-      all_on: 'Увімкнути все',
-      all_off: 'Вимкнути все',
-      channels_one: '{n} канал',
-      channels_few: '{n} канали',
-      channels_many: '{n} каналів',
-      channels_other: '{n} каналу',
-      relays_title: 'Реле',
-      journal_title: 'Журнал подій',
-      log_none: 'Подій немає',
-      log_count: 'Записів: {n}',
-      log_empty: 'Тут з’являться ручні перемикання, спрацювання таймерів і розкладів.',
-      clear: 'Очистити',
-      footer_credit: 'Створено @wwxriyy',
-      modal_title: 'Підключення до контролера',
-      modal_text: 'Вкажіть IP-адресу ESP32 або ім’я <code>terracontrol.local</code>. IP на кілька секунд з’являється на OLED-екрані після підключення до Wi‑Fi.',
-      modal_label: 'Адреса контролера',
-      reset: 'Скинути',
-      cancel: 'Скасувати',
-      save: 'Зберегти',
-      relay_n: 'Реле {n}',
-      rename_relay: 'Перейменувати реле {n}',
-      rename_title: 'Перейменувати',
-      relay_name_aria: 'Назва реле {n}',
-      power_aria: 'Живлення реле {n}',
-      change_icon: 'Змінити іконку реле {n}',
-      change_icon_title: 'Змінити іконку',
-      icon_label: 'Іконка реле',
-      icon_0: 'Лампа',
-      icon_1: 'Обігрів',
-      icon_2: 'Зволоження',
-      icon_3: 'Вентилятор',
-      def_0: 'Освітлення',
-      def_1: 'Обігрів',
-      def_2: 'Зволоження',
-      def_3: 'Вентиляція',
-      state_on: 'Увімкнено',
-      state_off: 'Вимкнено',
-      mode_manual: 'Вручну',
-      mode_timer: 'Таймер',
-      mode_schedule: 'Розклад',
-      remaining: 'Залишилось',
-      tab_timer: 'Таймер',
-      tab_sched: 'Розклад',
-      timer_pane: 'Увімкнути на певний час',
-      preset_5: '5 хв',
-      preset_15: '15 хв',
-      preset_30: '30 хв',
-      preset_60: '1 год',
-      preset_120: '2 год',
-      custom_time: 'Свій час, хв',
-      start: 'Запустити',
-      timer_hint: 'Після завершення реле вимкнеться саме. Максимум — 24 години.',
-      sched_pane: 'Робота за розкладом щодня',
-      sched_from: 'Вмикати о',
-      sched_to: 'Вимикати о',
-      apply: 'Застосувати',
-      disable: 'Вимкнути',
-      sched_hint: 'Час за Польщею (CET/CEST, перехід на літній час автоматичний). Якщо вимкнення раніше за вмикання, інтервал переходить через північ.',
-      unit_d: 'д',
-      unit_h: 'год',
-      unit_min: 'хв',
-      dbm: 'дБм',
-      toast_no_link: 'Немає зв’язку з ESP32',
-      err_timer_range: 'Введіть час від 1 до 1440 хвилин',
-      err_sched_empty: 'Вкажіть час увімкнення та вимкнення',
-      err_sched_same: 'Час увімкнення та вимкнення збігається',
-      confirm_hide: 'Приховані реле буде вимкнено. Продовжити?',
-      log_connected: 'Підключено до {host}',
-      log_lost: 'Зв’язок з ESP32 втрачено',
-      log_host: 'Адреса контролера: {host}',
-      log_all_on: 'Усі реле увімкнено',
-      log_all_off: 'Усі реле вимкнено',
-      log_count_set: 'Кількість реле: {n}',
-      ev_manual_on: '{name}: увімкнено вручну',
-      ev_manual_off: '{name}: вимкнено вручну',
-      ev_timer_start: '{name}: таймер на {v} хв',
-      ev_timer_end: '{name}: таймер завершено, реле вимкнено',
-      ev_timer_cancel: '{name}: таймер скасовано',
-      ev_sched_on: '{name}: увімкнено за розкладом',
-      ev_sched_off: '{name}: вимкнено за розкладом',
-      ev_sched_set: '{name}: розклад збережено',
-      ev_mode_manual: '{name}: розклад вимкнено',
-      ev_renamed: 'Реле перейменовано: {name}',
-    },
-  };
-
-  function detectLang() {
-    let saved = null;
-    try { saved = localStorage.getItem(LANG_KEY); } catch (_) {}
-    if (LANGS.includes(saved)) return saved;
-    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
-    for (const l of list) {
-      const code = String(l).slice(0, 2).toLowerCase();
-      if (LANGS.includes(code)) return code;
-    }
-    return 'en';
-  }
-
-  let lang = detectLang();
-  let warsawFmt = null;
-  let warsawDateFmt = null;
-
-  function buildFormatters() {
-    const loc = LOCALES[lang];
-    warsawFmt = new Intl.DateTimeFormat(loc, { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-    warsawDateFmt = new Intl.DateTimeFormat(loc, { timeZone: 'Europe/Warsaw', weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
-  }
-  buildFormatters();
-
-  function t(key, params) {
-    let s = STR[lang][key];
-    if (s === undefined) s = STR.en[key];
-    if (s === undefined) return key;
-    if (!params) return s;
-    return s.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? params[k] : ''));
-  }
-
-  function plural(n, key) {
-    const cat = new Intl.PluralRules(LOCALES[lang]).select(n);
-    const k = `${key}_${cat}`;
-    return t(STR[lang][k] !== undefined ? k : `${key}_other`, { n });
-  }
-
-  function applyI18n(root) {
-    root = root || document;
-    root.querySelectorAll('[data-i18n]').forEach((el) => {
-      el.textContent = t(el.dataset.i18n, el.dataset.n !== undefined ? { n: el.dataset.n } : null);
-    });
-    root.querySelectorAll('[data-i18n-html]').forEach((el) => {
-      el.innerHTML = t(el.dataset.i18nHtml);
-    });
-    root.querySelectorAll('[data-i18n-attr]').forEach((el) => {
-      const params = el.dataset.n !== undefined ? { n: el.dataset.n } : null;
-      el.dataset.i18nAttr.split(';').forEach((pair) => {
-        const [attr, key] = pair.split(':');
-        if (attr && key) el.setAttribute(attr.trim(), t(key.trim(), params));
-      });
-    });
-  }
+  let zoneFmt = null;
+  let zoneDateFmt = null;
+  let fmtKey = '';
 
   const DEFAULT_ICONS = [0, 1, 2, 3];
-
   const FAN_BLADE = 'M12 10.2C12 6 13 3 16 3c2 0 3 2 2 4-1 2-3 3.2-6 3.2z';
   const ICONS = {
     bulb:  '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
@@ -529,6 +51,101 @@
   const pad = (n) => String(n).padStart(2, '0');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const q = (el, sel) => el.querySelector(sel);
+
+  async function loadJson(url) {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(url);
+    return res.json();
+  }
+
+  async function loadLangData(code) {
+    if (!STR[code]) STR[code] = await loadJson(`lang/${code}.json`);
+  }
+
+  function localeOf(code) {
+    const meta = LANG_META.find((m) => m.code === code);
+    return (meta && meta.locale) || code;
+  }
+
+  function detectLang() {
+    const codes = LANG_META.map((m) => m.code);
+    let saved = null;
+    try { saved = localStorage.getItem(LANG_KEY); } catch (_) {}
+    if (codes.includes(saved)) return saved;
+    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    for (const l of list) {
+      const code = String(l).slice(0, 2).toLowerCase();
+      if (codes.includes(code)) return code;
+    }
+    return codes.includes('en') ? 'en' : codes[0];
+  }
+
+  function t(key, params) {
+    let s = STR[lang] ? STR[lang][key] : undefined;
+    if (s === undefined && STR.en) s = STR.en[key];
+    if (s === undefined) return key;
+    if (!params) return s;
+    return s.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? params[k] : ''));
+  }
+
+  function plural(n, key) {
+    const cat = new Intl.PluralRules(localeOf(lang)).select(n);
+    const k = `${key}_${cat}`;
+    const has = STR[lang] && STR[lang][k] !== undefined;
+    return t(has ? k : `${key}_other`, { n });
+  }
+
+  function applyI18n(root) {
+    root = root || document;
+    root.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n, el.dataset.n !== undefined ? { n: el.dataset.n } : null);
+    });
+    root.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    root.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+      const params = el.dataset.n !== undefined ? { n: el.dataset.n } : null;
+      el.dataset.i18nAttr.split(';').forEach((pair) => {
+        const [attr, key] = pair.split(':');
+        if (attr && key) el.setAttribute(attr.trim(), t(key.trim(), params));
+      });
+    });
+  }
+
+  function currentRegion() {
+    const id = state && state.region;
+    return REGIONS.find((r) => r.id === id) || REGIONS[0];
+  }
+
+  function regionName(region) {
+    return region ? t(`region_${region.id}`) : '';
+  }
+
+  function is24h() {
+    return !(state && state.h24 === false);
+  }
+
+  function syncFormatters() {
+    const key = `${lang}|${currentRegion().iana}|${is24h()}`;
+    if (key === fmtKey) return;
+    fmtKey = key;
+    const loc = localeOf(lang);
+    const tz = currentRegion().iana;
+    zoneFmt = new Intl.DateTimeFormat(loc, { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !is24h() });
+    zoneDateFmt = new Intl.DateTimeFormat(loc, { timeZone: tz, weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  function fmtSecs(secs) {
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+    if (is24h()) return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    return `${h % 12 || 12}:${pad(m)}:${pad(s)} ${h < 12 ? 'AM' : 'PM'}`;
+  }
+
+  function fmtHM(hm) {
+    if (is24h() || !hm) return hm;
+    const [h, m] = hm.split(':').map(Number);
+    return `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+  }
 
   function loadHost() {
     try { return localStorage.getItem(HOST_KEY) || DEFAULT_HOST; } catch (_) { return DEFAULT_HOST; }
@@ -605,7 +222,8 @@
     return li;
   }
   function log(type, key, args) {
-    const item = { t: warsawFmt.format(new Date()), type, key, args: args || {} };
+    syncFormatters();
+    const item = { t: zoneFmt.format(new Date()), type, key, args: args || {} };
     logItems.unshift(item);
     if (logItems.length > LOG_MAX) logItems.length = LOG_MAX;
     const list = $('log');
@@ -698,7 +316,7 @@
       $('rssi-bars').dataset.level = s.rssi > -55 ? 4 : s.rssi > -67 ? 3 : s.rssi > -75 ? 2 : s.rssi > -85 ? 1 : 0;
       $('esp-uptime').textContent = fmtUptime(s.uptime || 0);
     }
-    $('tz-name').textContent = s.tz || 'CET / CEST';
+    $('tz-name').textContent = s.tz || '—';
   }
 
   function handleState(s, cached) {
@@ -733,32 +351,39 @@
     sched_set:    ['ev_sched_set', 'ok'],
     mode_manual:  ['ev_mode_manual', 'info'],
     renamed:      ['ev_renamed', 'ok'],
+    thermo_on:    ['ev_thermo_on', 'auto'],
+    thermo_off:   ['ev_thermo_off', 'auto'],
+    thermo_set:   ['ev_thermo_set', 'ok'],
+    sensor_fail:  ['ev_sensor_fail', 'warn'],
   };
 
   function handleEvent(e) {
     if (e.code === 'all_on') return log('ok', 'log_all_on');
     if (e.code === 'all_off') return log('info', 'log_all_off');
     if (e.code === 'count') return log('info', 'log_count_set', { n: e.val });
+    if (e.code === 'region_set') return log('info', 'log_region_set');
     const ev = EVENTS[e.code];
     if (!ev) return;
     log(ev[1], ev[0], { name: relayName(e.id), v: e.val });
   }
 
   function tickClock() {
+    syncFormatters();
     const clock = $('clock');
     const online = connState === 'online';
+    const region = regionName(currentRegion());
     if (espClock && online) {
       const secs = (espClock.secs + Math.floor((Date.now() - espClock.at) / 1000)) % 86400;
-      clock.textContent = `${pad(Math.floor(secs / 3600))}:${pad(Math.floor((secs % 3600) / 60))}:${pad(secs % 60)}`;
+      clock.textContent = fmtSecs(secs);
       clock.classList.remove('approx');
-      $('date').textContent = espDate ? `${espDate} · ${t('poland')}${espTz ? ' ' + espTz : ''}` : `${t('poland')} · ${t('warsaw')}`;
+      $('date').textContent = espDate ? `${espDate} · ${region}${espTz ? ' ' + espTz : ''}` : region;
     } else {
-      clock.textContent = warsawFmt.format(new Date());
+      clock.textContent = zoneFmt.format(new Date());
       clock.classList.add('approx');
-      $('date').textContent = `${warsawDateFmt.format(new Date())} · ${t('warsaw')}`;
+      $('date').textContent = `${zoneDateFmt.format(new Date())} · ${region}`;
     }
   }
-  setInterval(tickClock, 1000);
+  setInterval(() => { if (zoneFmt) tickClock(); }, 1000);
 
   function spark(el, arr) {
     if (arr.length < 2) { el.innerHTML = ''; return; }
@@ -873,9 +498,10 @@
         <div class="bar"><i class="bar-fill"></i></div>
       </div>
 
-      <div class="tabs" role="tablist">
+      <div class="tabs" role="tablist" data-cols="2">
         <button type="button" class="tab" role="tab" data-tab="timer" aria-selected="false"><span data-i18n="tab_timer"></span><span class="tab-dot"></span></button>
         <button type="button" class="tab" role="tab" data-tab="sched" aria-selected="false"><span data-i18n="tab_sched"></span><span class="tab-dot"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="thermo" aria-selected="false" hidden><span data-i18n="tab_thermo"></span><span class="tab-dot"></span></button>
       </div>
 
       <div class="pane" data-pane="timer" hidden>
@@ -902,9 +528,30 @@
         </div>
         <div class="pane-actions">
           <button type="button" class="btn btn-solid" data-action="sched-apply" data-i18n="apply"></button>
-          <button type="button" class="btn btn-ghost" data-action="mode-manual" data-i18n="disable" hidden></button>
+          <button type="button" class="btn btn-ghost" data-action="mode-manual" data-for="sched" data-i18n="disable" hidden></button>
         </div>
         <p class="pane-hint" data-i18n="sched_hint"></p>
+      </div>
+
+      <div class="pane" data-pane="thermo" hidden>
+        <span class="pane-label" data-i18n="thermo_pane"></span>
+        <label class="field">
+          <span data-i18n="thermo_mode"></span>
+          <select class="thermo-type">
+            <option value="heat" data-i18n="thermo_heat"></option>
+            <option value="cool" data-i18n="thermo_cool"></option>
+          </select>
+        </label>
+        <div class="pane-row">
+          <label class="field"><span data-i18n="thermo_min"></span><input type="number" class="thermo-min" step="0.5" min="-20" max="60" value="24" inputmode="decimal"></label>
+          <label class="field"><span data-i18n="thermo_max"></span><input type="number" class="thermo-max" step="0.5" min="-20" max="60" value="28" inputmode="decimal"></label>
+        </div>
+        <div class="pane-actions">
+          <button type="button" class="btn btn-solid" data-action="thermo-apply" data-i18n="apply"></button>
+          <button type="button" class="btn btn-ghost" data-action="mode-manual" data-for="thermo" data-i18n="disable" hidden></button>
+        </div>
+        <p class="pane-hint thermo-warn" data-i18n="thermo_no_sensor" hidden></p>
+        <p class="pane-hint" data-i18n="thermo_hint"></p>
       </div>
     </article>`;
   }
@@ -914,10 +561,12 @@
     applyI18n($('relays'));
     if (!ui) return;
     Array.from($('relays').children).forEach((card, i) => {
-      const tab = ui.tabs && ui.tabs[i];
-      if (tab) {
-        q(card, `[data-tab="${tab}"]`).setAttribute('aria-selected', 'true');
-        q(card, `[data-pane="${tab}"]`).hidden = false;
+      const tab = ui.tabs && ui.tabs[i] !== 'thermo' ? ui.tabs[i] : null;
+      const tabEl = tab ? q(card, `[data-tab="${tab}"]`) : null;
+      const paneEl = tab ? q(card, `[data-pane="${tab}"]`) : null;
+      if (tabEl && paneEl) {
+        tabEl.setAttribute('aria-selected', 'true');
+        paneEl.hidden = false;
       }
       if (ui.timers && ui.timers[i]) q(card, '.timer-input').value = ui.timers[i];
     });
@@ -927,7 +576,8 @@
 
   function modeLabel(r) {
     if (r.timer > 0) return t('mode_timer');
-    if (r.mode === 'schedule') return `${t('mode_schedule')} ${r.from}–${r.to}`;
+    if (r.mode === 'schedule') return `${t('mode_schedule')} ${fmtHM(r.from)}–${fmtHM(r.to)}`;
+    if (r.mode === 'thermo') return `${t('mode_thermo')} ${r.tmin}–${r.tmax} °C`;
     return t('mode_manual');
   }
 
@@ -967,11 +617,28 @@
 
       q(card, '[data-tab="timer"]').classList.toggle('active', r.timer > 0);
       q(card, '[data-tab="sched"]').classList.toggle('active', r.mode === 'schedule');
-      q(card, '[data-action="mode-manual"]').hidden = r.mode !== 'schedule';
+      q(card, '[data-for="sched"]').hidden = r.mode !== 'schedule';
+
+      const hasSensor = !!s.sensor;
+      const showThermo = hasSensor || r.mode === 'thermo';
+      const thermoTab = q(card, '[data-tab="thermo"]');
+      thermoTab.hidden = !showThermo;
+      q(card, '.tabs').dataset.cols = showThermo ? '3' : '2';
+      if (!showThermo) {
+        thermoTab.setAttribute('aria-selected', 'false');
+        q(card, '[data-pane="thermo"]').hidden = true;
+      }
+      thermoTab.classList.toggle('active', r.mode === 'thermo');
+      q(card, '[data-for="thermo"]').hidden = r.mode !== 'thermo';
+      q(card, '.thermo-warn').hidden = hasSensor;
+      q(card, '[data-action="thermo-apply"]').disabled = !hasSensor;
 
       if (card.dataset.dirty !== '1') {
         q(card, '.sched-from').value = r.from;
         q(card, '.sched-to').value = r.to;
+        q(card, '.thermo-min').value = r.tmin !== undefined ? r.tmin : 24;
+        q(card, '.thermo-max').value = r.tmax !== undefined ? r.tmax : 28;
+        q(card, '.thermo-type').value = r.type === 'cool' ? 'cool' : 'heat';
       }
     });
   }
@@ -1034,6 +701,14 @@
         if (send({ cmd: 'sched', id, from, to })) card.dataset.dirty = '0';
         break;
       }
+      case 'thermo-apply': {
+        const min = parseFloat(q(card, '.thermo-min').value);
+        const max = parseFloat(q(card, '.thermo-max').value);
+        if (Number.isNaN(min) || Number.isNaN(max)) return toast(t('err_thermo_empty'), 'err');
+        if (min >= max) return toast(t('err_thermo_order'), 'err');
+        if (send({ cmd: 'thermo', id, min, max, type: q(card, '.thermo-type').value })) card.dataset.dirty = '0';
+        break;
+      }
       case 'mode-manual':
         card.dataset.dirty = '0';
         send({ cmd: 'mode', id, mode: 'manual' });
@@ -1075,13 +750,45 @@
     }
   }
 
+  function populateRegions() {
+    const sel = $('region-select');
+    if (!sel) return;
+    const keep = sel.value || currentRegion().id;
+    sel.innerHTML = '';
+    REGIONS.forEach((r) => {
+      const opt = document.createElement('option');
+      opt.value = r.id;
+      opt.textContent = t(`region_${r.id}`);
+      sel.appendChild(opt);
+    });
+    sel.value = keep;
+  }
+
+  function buildLangSwitch() {
+    const box = $('lang-switch');
+    box.innerHTML = '';
+    LANG_META.forEach((m) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = m.code;
+      b.textContent = m.label;
+      b.setAttribute('aria-pressed', 'false');
+      box.appendChild(b);
+    });
+  }
+
   function refreshDynamic() {
+    syncFormatters();
     document.documentElement.lang = lang;
     document.title = t('doc_title');
     $('log').dataset.empty = t('log_empty');
     $('lang-switch').querySelectorAll('[data-lang]').forEach((b) => {
       b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false');
     });
+
+    populateRegions();
+    const fmtSel = $('timefmt-select');
+    if (fmtSel) fmtSel.value = is24h() ? '24' : '12';
 
     setConn(connState);
     renderLog();
@@ -1103,11 +810,11 @@
     tickClock();
   }
 
-  function setLang(next) {
-    if (!LANGS.includes(next)) return;
+  async function setLang(next) {
+    if (!LANG_META.some((m) => m.code === next)) return;
+    try { await loadLangData(next); } catch (_) { return; }
     lang = next;
     try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
-    buildFormatters();
     applyI18n();
     refreshDynamic();
   }
@@ -1115,28 +822,46 @@
   function initSettings() {
     const dlg = $('settings');
     const input = $('host-input');
+    const regionSel = $('region-select');
+    const fmtSel = $('timefmt-select');
 
     $('btn-settings').addEventListener('click', () => {
       input.value = host;
+      if (regionSel) regionSel.value = currentRegion().id;
+      if (fmtSel) fmtSel.value = is24h() ? '24' : '12';
       dlg.showModal();
       input.select();
     });
     $('btn-host-cancel').addEventListener('click', () => dlg.close());
     $('btn-host-reset').addEventListener('click', () => { input.value = DEFAULT_HOST; });
+
     $('settings-form').addEventListener('submit', () => {
+      const region = regionSel ? REGIONS.find((r) => r.id === regionSel.value) : null;
+      if (region && state && region.id !== state.region) {
+        send({ cmd: 'region', id: region.id, tz: region.tz });
+      }
+
+      if (fmtSel) {
+        const h24 = fmtSel.value === '24';
+        if (state && h24 !== is24h()) send({ cmd: 'timefmt', h24 });
+      }
+
       const v = cleanHost(input.value);
-      if (!v) return;
-      host = v;
-      saveHost(v);
-      log('info', 'log_host', { host: v });
-      connect();
+      if (v && v !== host) {
+        host = v;
+        saveHost(v);
+        log('info', 'log_host', { host: v });
+        connect();
+      }
     });
+
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   }
 
   function init() {
     const cache = readCache();
 
+    buildLangSwitch();
     buildCards(cache.ui);
     applyI18n();
 
@@ -1185,5 +910,49 @@
     connect();
   }
 
-  window.addEventListener('DOMContentLoaded', init);
+  function showFatal(title, text, detail) {
+    const box = document.createElement('div');
+    box.className = 'fatal';
+    const h = document.createElement('h1');
+    h.textContent = title;
+    const p = document.createElement('p');
+    p.textContent = text;
+    box.append(h, p);
+    if (detail) {
+      const pre = document.createElement('pre');
+      pre.textContent = detail;
+      box.appendChild(pre);
+    }
+    document.body.innerHTML = '';
+    document.body.appendChild(box);
+  }
+
+  async function bootstrap() {
+    try {
+      const manifest = await loadJson('lang/index.json');
+      LANG_META = manifest.languages;
+      REGIONS = await loadJson('data/regions.json');
+      lang = detectLang();
+      await loadLangData('en');
+      await loadLangData(lang);
+    } catch (_) {
+      showFatal(
+        'TerraControl could not load its data files',
+        'Browsers block this when index.html is opened straight from disk. Serve the web folder over HTTP: run start.bat, or run "python -m http.server 8080" inside the web folder and open http://localhost:8080.'
+      );
+      return;
+    }
+    try {
+      init();
+    } catch (e) {
+      console.error(e);
+      showFatal(
+        'TerraControl failed to start',
+        'Make sure every file in the web folder comes from the same version: index.html, css, js, lang and data. Then reload the page with Ctrl+F5.',
+        String((e && e.stack) || e)
+      );
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', bootstrap);
 })();

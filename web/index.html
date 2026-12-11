@@ -45,12 +45,7 @@
     </div>
 
     <div class="top-actions">
-      <div class="segmented lang" id="lang-switch" role="group" data-i18n-attr="aria-label:language">
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="pl" aria-pressed="false">PL</button>
-        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
-        <button type="button" data-lang="uk" aria-pressed="false">UA</button>
-      </div>
+      <div class="segmented lang" id="lang-switch" role="group" data-i18n-attr="aria-label:language"></div>
       <button class="icon-btn" id="btn-settings" type="button" data-i18n-attr="aria-label:settings_title;title:settings_title">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
@@ -136,11 +131,36 @@
   <dialog id="settings" class="modal">
     <form method="dialog" id="settings-form">
       <h2 data-i18n="modal_title"></h2>
-      <p class="modal-text" data-i18n-html="modal_text"></p>
-      <label class="field">
-        <span data-i18n="modal_label"></span>
-        <input type="text" id="host-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="192.168.1.100">
-      </label>
+
+      <div class="modal-fields">
+        <div class="modal-group">
+          <h3 data-i18n="conn_section"></h3>
+          <p class="modal-text" data-i18n-html="modal_text"></p>
+          <label class="field">
+            <span data-i18n="modal_label"></span>
+            <input type="text" id="host-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="192.168.1.100">
+          </label>
+        </div>
+
+        <div class="modal-group">
+          <label class="field">
+            <span data-i18n="region_label"></span>
+            <select id="region-select"></select>
+          </label>
+          <p class="pane-hint" data-i18n="region_hint"></p>
+        </div>
+
+        <div class="modal-group">
+          <label class="field">
+            <span data-i18n="timefmt_label"></span>
+            <select id="timefmt-select">
+              <option value="24" data-i18n="timefmt_24"></option>
+              <option value="12" data-i18n="timefmt_12"></option>
+            </select>
+          </label>
+        </div>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="btn-host-reset" data-i18n="reset"></button>
         <button type="button" class="btn btn-ghost" id="btn-host-cancel" data-i18n="cancel"></button>

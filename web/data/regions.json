@@ -1,0 +1,127 @@
+[
+  {
+    "id": "europe_warsaw",
+    "tz": "CET-1CEST,M3.5.0,M10.5.0/3",
+    "iana": "Europe/Warsaw"
+  },
+  {
+    "id": "europe_kyiv",
+    "tz": "EET-2EEST,M3.5.0/3,M10.5.0/4",
+    "iana": "Europe/Kyiv"
+  },
+  {
+    "id": "europe_berlin",
+    "tz": "CET-1CEST,M3.5.0,M10.5.0/3",
+    "iana": "Europe/Berlin"
+  },
+  {
+    "id": "europe_prague",
+    "tz": "CET-1CEST,M3.5.0,M10.5.0/3",
+    "iana": "Europe/Prague"
+  },
+  {
+    "id": "europe_paris",
+    "tz": "CET-1CEST,M3.5.0,M10.5.0/3",
+    "iana": "Europe/Paris"
+  },
+  {
+    "id": "europe_vilnius",
+    "tz": "EET-2EEST,M3.5.0/3,M10.5.0/4",
+    "iana": "Europe/Vilnius"
+  },
+  {
+    "id": "europe_helsinki",
+    "tz": "EET-2EEST,M3.5.0/3,M10.5.0/4",
+    "iana": "Europe/Helsinki"
+  },
+  {
+    "id": "europe_bucharest",
+    "tz": "EET-2EEST,M3.5.0/3,M10.5.0/4",
+    "iana": "Europe/Bucharest"
+  },
+  {
+    "id": "europe_london",
+    "tz": "GMT0BST,M3.5.0/1,M10.5.0",
+    "iana": "Europe/London"
+  },
+  {
+    "id": "europe_lisbon",
+    "tz": "WET0WEST,M3.5.0/1,M10.5.0",
+    "iana": "Europe/Lisbon"
+  },
+  {
+    "id": "europe_moscow",
+    "tz": "MSK-3",
+    "iana": "Europe/Moscow"
+  },
+  {
+    "id": "europe_minsk",
+    "tz": "<+03>-3",
+    "iana": "Europe/Minsk"
+  },
+  {
+    "id": "europe_istanbul",
+    "tz": "<+03>-3",
+    "iana": "Europe/Istanbul"
+  },
+  {
+    "id": "asia_tbilisi",
+    "tz": "<+04>-4",
+    "iana": "Asia/Tbilisi"
+  },
+  {
+    "id": "asia_dubai",
+    "tz": "<+04>-4",
+    "iana": "Asia/Dubai"
+  },
+  {
+    "id": "asia_almaty",
+    "tz": "<+05>-5",
+    "iana": "Asia/Almaty"
+  },
+  {
+    "id": "asia_kolkata",
+    "tz": "IST-5:30",
+    "iana": "Asia/Kolkata"
+  },
+  {
+    "id": "asia_shanghai",
+    "tz": "CST-8",
+    "iana": "Asia/Shanghai"
+  },
+  {
+    "id": "asia_tokyo",
+    "tz": "JST-9",
+    "iana": "Asia/Tokyo"
+  },
+  {
+    "id": "australia_sydney",
+    "tz": "AEST-10AEDT,M10.1.0,M4.1.0/3",
+    "iana": "Australia/Sydney"
+  },
+  {
+    "id": "america_new_york",
+    "tz": "EST5EDT,M3.2.0,M11.1.0",
+    "iana": "America/New_York"
+  },
+  {
+    "id": "america_chicago",
+    "tz": "CST6CDT,M3.2.0,M11.1.0",
+    "iana": "America/Chicago"
+  },
+  {
+    "id": "america_denver",
+    "tz": "MST7MDT,M3.2.0,M11.1.0",
+    "iana": "America/Denver"
+  },
+  {
+    "id": "america_los_angeles",
+    "tz": "PST8PDT,M3.2.0,M11.1.0",
+    "iana": "America/Los_Angeles"
+  },
+  {
+    "id": "utc",
+    "tz": "UTC0",
+    "iana": "UTC"
+  }
+]
