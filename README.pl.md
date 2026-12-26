@@ -113,7 +113,13 @@ Panel wczytuje pliki języków i regionów przez `fetch`, a przeglądarki blokuj
 - **Windows:** kliknij dwukrotnie `web/start.bat`
 - **Dowolny system:** w folderze `web` uruchom `python3 -m http.server 8080` i otwórz http://localhost:8080
 
-Kliknij ikonę zębatki w nagłówku i wpisz adres IP z ekranu ESP32 albo `terracontrol.local`. Domyślny adres to stała `DEFAULT_HOST` na początku `web/js/script.js`.
+Ustaw adres sterownika w `web/config.json`:
+
+```json
+{ "host": "192.168.1.100", "port": 81 }
+```
+
+Wpisz adres IP widoczny na ekranie ESP32 albo zostaw domyślne `terracontrol.local`. Adres można też zmienić ikoną zębatki w nagłówku; ten wybór zapisuje się w przeglądarce i nadpisuje `config.json`, dopóki nie klikniesz Reset. Jeśli panel nie może się połączyć, automatycznie próbuje `terracontrol.local` oraz ostatniego adresu IP zgłoszonego przez sterownik.
 
 ### 4. Region i format czasu
 
@@ -168,6 +174,7 @@ TerraControl/
 ├── web/
 │   ├── index.html
 │   ├── start.bat
+│   ├── config.json
 │   ├── css/
 │   │   └── styles.css
 │   ├── js/

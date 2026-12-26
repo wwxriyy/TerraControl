@@ -2,10 +2,10 @@
   "doc_title": "TerraControl — керування тераріумом",
   "subtitle": "Керування тераріумом",
   "language": "Мова",
-  "conn_connecting": "Підключення…",
+  "conn_connecting": "Підключення до {host}…",
   "conn_online": "Підключено до ESP32",
-  "conn_offline": "Немає зв’язку",
-  "conn_offline_cached": "Немає зв’язку · показано збережені дані",
+  "conn_offline": "Немає зв’язку з {host}",
+  "conn_offline_cached": "Немає зв’язку з {host} · збережені дані",
   "chip_ip": "IP контролера",
   "chip_uptime": "У мережі",
   "settings_title": "Налаштування підключення",
@@ -149,5 +149,6 @@
   "ev_thermo_on": "{name}: термостат увімкнув реле",
   "ev_thermo_off": "{name}: термостат вимкнув реле",
   "ev_thermo_set": "{name}: термостат налаштовано",
-  "ev_sensor_fail": "{name}: немає даних датчика, реле вимкнено"
+  "ev_sensor_fail": "{name}: немає даних датчика, реле вимкнено",
+  "host_hint": "Зберігається в цьому браузері. Скидання повертає адресу з config.json."
 }

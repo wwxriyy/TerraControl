@@ -543,6 +543,7 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 560px) {
+  .chip-conn { white-space: normal; }
   .climate-grid { grid-template-columns: 1fr; }
   .metric-value span { font-size: 38px; }
   .relays { grid-template-columns: 1fr; }

@@ -17,6 +17,7 @@
 
 <p align="center"><img src="docs/preview.jpg" alt="TerraControl" width="900"></p>
 
+
 ## Features
 
 **Control**
@@ -113,7 +114,13 @@ The panel loads its language and region files with `fetch`, and browsers block t
 - **Windows:** double-click `web/start.bat`
 - **Any system:** run `python3 -m http.server 8080` inside the `web` folder, then open http://localhost:8080
 
-Click the gear icon in the header and enter the IP address from the ESP32's screen, or `terracontrol.local`. The default address is the `DEFAULT_HOST` constant at the top of `web/js/script.js`.
+Set the controller's address in `web/config.json`:
+
+```json
+{ "host": "192.168.1.100", "port": 81 }
+```
+
+Use the IP address shown on the ESP32's screen, or keep the default `terracontrol.local`. You can also change the address with the gear icon in the header; that choice is saved in the browser and overrides `config.json` until you press Reset. If the panel cannot connect, it automatically tries `terracontrol.local` and the last IP address the controller reported.
 
 ### 4. Region and time format
 
@@ -168,6 +175,7 @@ TerraControl/
 ├── web/
 │   ├── index.html
 │   ├── start.bat
+│   ├── config.json
 │   ├── css/
 │   │   └── styles.css
 │   ├── js/

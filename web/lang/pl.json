@@ -2,10 +2,10 @@
   "doc_title": "TerraControl — sterowanie terrarium",
   "subtitle": "Sterowanie terrarium",
   "language": "Język",
-  "conn_connecting": "Łączenie…",
+  "conn_connecting": "Łączenie z {host}…",
   "conn_online": "Połączono z ESP32",
-  "conn_offline": "Brak połączenia",
-  "conn_offline_cached": "Brak połączenia · zapisane dane",
+  "conn_offline": "Brak połączenia z {host}",
+  "conn_offline_cached": "Brak połączenia z {host} · zapisane dane",
   "chip_ip": "IP sterownika",
   "chip_uptime": "Czas pracy",
   "settings_title": "Ustawienia połączenia",
@@ -149,5 +149,6 @@
   "ev_thermo_on": "{name}: termostat włączył przekaźnik",
   "ev_thermo_off": "{name}: termostat wyłączył przekaźnik",
   "ev_thermo_set": "{name}: termostat ustawiony",
-  "ev_sensor_fail": "{name}: brak danych z czujnika, przekaźnik wyłączony"
+  "ev_sensor_fail": "{name}: brak danych z czujnika, przekaźnik wyłączony",
+  "host_hint": "Zapisane w tej przeglądarce. Reset przywraca adres z config.json."
 }

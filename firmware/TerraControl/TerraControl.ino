@@ -18,8 +18,8 @@
 DHT dht(DHT_PIN, DHT_TYPE);
 #endif
 
-const char* WIFI_SSID = "YOUR_WIFI_NAME";
-const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+const char* WIFI_SSID = "Orange_Swiatlowod_7A88";
+const char* WIFI_PASS = "wqiTNcwwGZ9szRpK95";
 const char* HOSTNAME = "terracontrol";
 const char* DEFAULT_TZ = "CET-1CEST,M3.5.0,M10.5.0/3";
 const char* DEFAULT_REGION = "europe_warsaw";

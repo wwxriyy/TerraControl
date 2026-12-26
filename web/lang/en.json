@@ -2,10 +2,10 @@
   "doc_title": "TerraControl — terrarium control",
   "subtitle": "Terrarium control",
   "language": "Language",
-  "conn_connecting": "Connecting…",
+  "conn_connecting": "Connecting to {host}…",
   "conn_online": "Connected to ESP32",
-  "conn_offline": "No connection",
-  "conn_offline_cached": "No connection · showing saved data",
+  "conn_offline": "No connection to {host}",
+  "conn_offline_cached": "No connection to {host} · saved data",
   "chip_ip": "Controller IP",
   "chip_uptime": "Uptime",
   "settings_title": "Connection settings",
@@ -147,5 +147,6 @@
   "ev_thermo_on": "{name}: thermostat turned the relay on",
   "ev_thermo_off": "{name}: thermostat turned the relay off",
   "ev_thermo_set": "{name}: thermostat set",
-  "ev_sensor_fail": "{name}: no sensor data, relay turned off"
+  "ev_sensor_fail": "{name}: no sensor data, relay turned off",
+  "host_hint": "Saved in this browser. Reset returns to the address from config.json."
 }

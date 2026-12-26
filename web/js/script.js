@@ -1,9 +1,11 @@
 (() => {
   'use strict';
 
-  const WS_PORT = 81;
-  const DEFAULT_HOST = '192.168.1.100';
+  const FALLBACK_HOST = 'terracontrol.local';
   const HOST_KEY = 'terracontrol.host';
+  const LASTIP_KEY = 'terracontrol.lastip';
+  const CONNECT_TIMEOUT_MS = 4000;
+  const FAILS_BEFORE_SWITCH = 2;
   const CACHE_KEY = 'terracontrol.cache';
   const LANG_KEY = 'terracontrol.lang';
   const RELAY_COUNT = 4;
@@ -35,7 +37,15 @@
   const PENCIL = '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 
   let ws = null;
-  let host = loadHost();
+  let wsPort = 81;
+  let configHost = FALLBACK_HOST;
+  let primaryHost = FALLBACK_HOST;
+  let host = FALLBACK_HOST;
+  let candidates = [];
+  let candIdx = 0;
+  let failCount = 0;
+  let lastIp = '';
+  let connectTimer = null;
   let reconnectTimer = null;
   let lastMsg = 0;
   let state = null;
@@ -147,11 +157,35 @@
     return `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
   }
 
-  function loadHost() {
-    try { return localStorage.getItem(HOST_KEY) || DEFAULT_HOST; } catch (_) { return DEFAULT_HOST; }
+  function loadSavedHost() {
+    try { return localStorage.getItem(HOST_KEY) || ''; } catch (_) { return ''; }
   }
   function saveHost(h) {
     try { localStorage.setItem(HOST_KEY, h); } catch (_) {}
+  }
+  function clearSavedHost() {
+    try { localStorage.removeItem(HOST_KEY); } catch (_) {}
+  }
+  function buildCandidates() {
+    const list = [primaryHost, FALLBACK_HOST, lastIp].filter(Boolean);
+    candidates = Array.from(new Set(list));
+    candIdx = 0;
+    host = candidates[0];
+    failCount = 0;
+  }
+  function registerFailure() {
+    failCount += 1;
+    if (failCount >= FAILS_BEFORE_SWITCH && candidates.length > 1) {
+      candIdx = (candIdx + 1) % candidates.length;
+      host = candidates[candIdx];
+      failCount = 0;
+    }
+  }
+  function rememberIp(ip) {
+    if (!ip || ip === '0.0.0.0' || ip === lastIp) return;
+    lastIp = ip;
+    try { localStorage.setItem(LASTIP_KEY, ip); } catch (_) {}
+    if (!candidates.includes(ip)) candidates.push(ip);
   }
   function cleanHost(v) {
     return v.trim().replace(/^(https?|wss?):\/\//i, '').replace(/\/.*$/, '').replace(/:\d+$/, '');
@@ -248,26 +282,36 @@
     $('conn-chip').dataset.state = s;
     document.body.classList.toggle('is-offline', s !== 'online');
     const key = s === 'online' ? 'conn_online' : s === 'connecting' ? 'conn_connecting' : (state ? 'conn_offline_cached' : 'conn_offline');
-    $('conn-text').textContent = t(key);
+    $('conn-text').textContent = t(key, { host });
     if (s !== 'online') {
       $('esp-rssi').textContent = '—';
       $('rssi-bars').dataset.level = 0;
     }
-    $('foot-host').textContent = `ws://${host}:${WS_PORT}`;
+    $('foot-host').textContent = `ws://${host}:${wsPort}`;
   }
 
   function connect() {
     clearTimeout(reconnectTimer);
+    clearTimeout(connectTimer);
     if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch (_) {} }
     setConn('connecting');
     try {
-      ws = new WebSocket(`ws://${host}:${WS_PORT}/`);
+      ws = new WebSocket(`ws://${host}:${wsPort}/`);
     } catch (e) {
       setConn('offline');
+      registerFailure();
       scheduleReconnect();
       return;
     }
+    const current = ws;
+    connectTimer = setTimeout(() => {
+      if (ws === current && current.readyState === WebSocket.CONNECTING) {
+        try { current.close(); } catch (_) {}
+      }
+    }, CONNECT_TIMEOUT_MS);
     ws.onopen = () => {
+      clearTimeout(connectTimer);
+      failCount = 0;
       lastMsg = Date.now();
       setConn('online');
       log('ok', 'log_connected', { host });
@@ -281,9 +325,15 @@
       else if (msg.type === 'event') handleEvent(msg);
     };
     ws.onclose = () => {
+      clearTimeout(connectTimer);
       const wasOnline = connState === 'online';
       setConn('offline');
-      if (wasOnline) log('err', 'log_lost');
+      if (wasOnline) {
+        failCount = 0;
+        log('err', 'log_lost');
+      } else {
+        registerFailure();
+      }
       scheduleReconnect();
     };
     ws.onerror = () => {};
@@ -322,6 +372,7 @@
   function handleState(s, cached) {
     state = s;
     updateHeader(s, cached);
+    if (!cached) rememberIp(s.ip);
 
     if (!cached) {
       if (s.time) {
@@ -826,14 +877,14 @@
     const fmtSel = $('timefmt-select');
 
     $('btn-settings').addEventListener('click', () => {
-      input.value = host;
+      input.value = primaryHost;
       if (regionSel) regionSel.value = currentRegion().id;
       if (fmtSel) fmtSel.value = is24h() ? '24' : '12';
       dlg.showModal();
       input.select();
     });
     $('btn-host-cancel').addEventListener('click', () => dlg.close());
-    $('btn-host-reset').addEventListener('click', () => { input.value = DEFAULT_HOST; });
+    $('btn-host-reset').addEventListener('click', () => { input.value = configHost; });
 
     $('settings-form').addEventListener('submit', () => {
       const region = regionSel ? REGIONS.find((r) => r.id === regionSel.value) : null;
@@ -847,9 +898,11 @@
       }
 
       const v = cleanHost(input.value);
-      if (v && v !== host) {
-        host = v;
-        saveHost(v);
+      if (v && v !== primaryHost) {
+        primaryHost = v;
+        if (v === configHost) clearSavedHost();
+        else saveHost(v);
+        buildCandidates();
         log('info', 'log_host', { host: v });
         connect();
       }
@@ -928,6 +981,15 @@
   }
 
   async function bootstrap() {
+    try {
+      const cfg = await loadJson('config.json');
+      if (cfg && cfg.host) configHost = cleanHost(String(cfg.host)) || FALLBACK_HOST;
+      if (cfg && Number(cfg.port) > 0) wsPort = Number(cfg.port);
+    } catch (_) {}
+    primaryHost = loadSavedHost() || configHost;
+    try { lastIp = localStorage.getItem(LASTIP_KEY) || ''; } catch (_) {}
+    buildCandidates();
+
     try {
       const manifest = await loadJson('lang/index.json');
       LANG_META = manifest.languages;
